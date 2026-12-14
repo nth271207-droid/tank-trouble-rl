@@ -104,7 +104,7 @@ function updateHud(state: HudState): void {
 
   score0El.textContent = String(state.score0);
   score1El.textContent = String(state.score1);
-  renderAmmoPips(ammo0El, state.ammo0, state.maxBullets, 'blue');
+  renderAmmoPips(ammo0El, state.ammo0, state.maxBullets, 'green');
   renderAmmoPips(ammo1El, state.ammo1, state.maxBullets, 'red');
   seedEl.textContent = `Seed #${state.seed}`;
   timerEl.textContent = `${state.roundTimeSec.toFixed(1)}s / 45s`;

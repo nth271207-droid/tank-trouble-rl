@@ -143,9 +143,9 @@ export class GameController {
 
   private defaultReadyBanner(): string {
     if (this.mode === 'bot_vs_bot') {
-      return `Bot vs. Bot: ${this.player0Display()} (Xanh) đấu ${this.player1Display()} (Đỏ).`;
+      return `Bot vs. Bot: ${this.player0Display()} (Xanh lá) đấu ${this.player1Display()} (Đỏ).`;
     }
-    return `Người (Xanh) vs. ${BOT_DISPLAY_NAME[this.bot1Kind]} (Đỏ) — WASD / Mũi tên + Space.`;
+    return `Người (Xanh lá) vs. ${BOT_DISPLAY_NAME[this.bot1Kind]} (Đỏ) — WASD / Mũi tên + Space.`;
   }
 
   private setupRound(seed: number): void {
@@ -399,7 +399,7 @@ export class GameController {
 
     for (const killedId of res.killedIds) {
       const t = this.world.tanks[killedId];
-      this.renderer.spawnExplosion(t.x, t.y, killedId === 0 ? '#38bdf8' : '#fb7185');
+      this.renderer.spawnExplosion(t.x, t.y, killedId === 0 ? '#1ce01c' : '#e61919');
     }
 
     const alive0 = this.world.tanks[0].alive;
@@ -490,7 +490,7 @@ export class GameController {
       this.mode === 'human_vs_ai'
         ? `${BOT_DISPLAY_NAME[this.bot1Kind]} (Xe Đỏ)`
         : this.xrayTankIndex === 0
-          ? `${this.player0Display()} (Xanh)`
+          ? `${this.player0Display()} (Xanh lá)`
           : `${this.player1Display()} (Đỏ)`;
     this.onHudUpdate({
       mode: this.mode,
