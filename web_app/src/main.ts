@@ -160,35 +160,51 @@ tabArenaBtn.addEventListener('click', () => switchTab('arena'));
 tabMetricsBtn.addEventListener('click', () => switchTab('metrics'));
 
 modeSelect.addEventListener('change', () => {
+  modeSelect.blur();
   void controller.setMode(modeSelect.value as GameMode);
 });
 
 opponentSelect.addEventListener('change', () => {
+  opponentSelect.blur();
   void controller.setBot1(opponentSelect.value as BotKind);
 });
 
 bot0Select.addEventListener('change', () => {
+  bot0Select.blur();
   void controller.setBot0(bot0Select.value as BotKind);
 });
 
 bot1Select.addEventListener('change', () => {
+  bot1Select.blur();
   void controller.setBot1(bot1Select.value as BotKind);
 });
 
 xrayTargetSelect.addEventListener('change', () => {
+  xrayTargetSelect.blur();
   controller.setXRayTank(Number(xrayTargetSelect.value) === 1 ? 1 : 0);
 });
 
 xrayToggle.addEventListener('change', () => {
+  xrayToggle.blur();
   controller.toggleXRay();
 });
 
 soundToggle.addEventListener('change', () => {
+  soundToggle.blur();
   controller.toggleSound();
 });
 
-btnNewMaze.addEventListener('click', () => controller.newMaze());
-btnPause.addEventListener('click', () => controller.togglePause());
-btnReset.addEventListener('click', () => controller.resetMatch());
+btnNewMaze.addEventListener('click', () => {
+  btnNewMaze.blur();
+  controller.newMaze();
+});
+btnPause.addEventListener('click', () => {
+  btnPause.blur();
+  controller.togglePause();
+});
+btnReset.addEventListener('click', () => {
+  btnReset.blur();
+  controller.resetMatch();
+});
 
 void controller.start();

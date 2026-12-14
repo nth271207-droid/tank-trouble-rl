@@ -220,6 +220,7 @@ export class GameController {
   }
 
   async setMode(mode: GameMode): Promise<void> {
+    this.sound.unlock();
     this.mode = mode;
     this.score0 = 0;
     this.score1 = 0;
@@ -229,6 +230,7 @@ export class GameController {
   }
 
   async setBot0(kind: BotKind): Promise<void> {
+    this.sound.unlock();
     this.bot0Kind = kind;
     this.score0 = 0;
     this.score1 = 0;
@@ -238,6 +240,7 @@ export class GameController {
   }
 
   async setBot1(kind: BotKind): Promise<void> {
+    this.sound.unlock();
     this.bot1Kind = kind;
     this.score0 = 0;
     this.score1 = 0;
@@ -267,6 +270,7 @@ export class GameController {
   }
 
   togglePause(): void {
+    this.sound.unlock();
     this.paused = !this.paused;
     this.statusBanner = this.paused ? 'Paused — Press P to resume' : this.defaultReadyBanner();
     this.emitHud();
