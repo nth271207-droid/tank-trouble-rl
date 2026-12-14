@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Vite build
+web_app/node_modules/
+web_app/dist/
+
+# Large PyTorch checkpoints & local backups (keep exported web_app/public/models/*.json)
+rl_training/checkpoints/*.pt
+rl_training/checkpoints/*_backup.json
+web_app/public/models/*_backup.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
