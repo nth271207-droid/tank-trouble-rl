@@ -304,12 +304,18 @@ body {
   background: var(--blue);
 }
 
+.toggle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .toggle-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: 10px;
+  padding: 9px 11px;
   background: var(--surface-2);
   border-radius: 10px;
   cursor: pointer;

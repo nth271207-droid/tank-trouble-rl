@@ -3,15 +3,18 @@ export class KeyboardController {
   private readonly onTogglePause: () => void;
   private readonly onNewMaze: () => void;
   private readonly onToggleXRay: () => void;
+  private readonly onToggleSound?: () => void;
 
   constructor(callbacks: {
     onTogglePause: () => void;
     onNewMaze: () => void;
     onToggleXRay: () => void;
+    onToggleSound?: () => void;
   }) {
     this.onTogglePause = callbacks.onTogglePause;
     this.onNewMaze = callbacks.onNewMaze;
     this.onToggleXRay = callbacks.onToggleXRay;
+    this.onToggleSound = callbacks.onToggleSound;
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('blur', this.handleBlur);
@@ -36,6 +39,7 @@ export class KeyboardController {
       if (code === 'KeyP') this.onTogglePause();
       else if (code === 'KeyR') this.onNewMaze();
       else if (code === 'KeyX') this.onToggleXRay();
+      else if (code === 'KeyM') this.onToggleSound?.();
     }
 
     this.keysDown.add(code);

@@ -1,6 +1,7 @@
 import { LaikaBot } from '../ai/laikaBot';
 import { type ActionProbabilities, MLPActor, loadMLPModel } from '../ai/mlpInference';
 import { RuleBasedBot } from '../ai/ruleBot';
+import { SoundEngine } from '../audio/soundEffects';
 import { GAME_CONFIG } from '../engine/config';
 import { extractObservation, extractXRayTelemetry } from '../engine/features';
 import { Mulberry32, generateMaze, selectSpawnCells } from '../engine/maze';
@@ -28,6 +29,7 @@ export interface HudState {
   xrayTankIndex: 0 | 1;
   paused: boolean;
   xrayEnabled: boolean;
+  soundEnabled: boolean;
   score0: number;
   score1: number;
   ammo0: number;
@@ -61,6 +63,7 @@ export class GameController {
   private readonly ruleBot0 = new RuleBasedBot(1);
   private readonly ruleBot1 = new RuleBasedBot(2);
   private readonly modelCache = new Map<string, MLPActor>();
+  private readonly sound = new SoundEngine();
   private loadingModel = false;
 
   private lastProbs: ActionProbabilities | null = null;
@@ -85,6 +88,7 @@ export class GameController {
       onTogglePause: () => this.togglePause(),
       onNewMaze: () => this.newMaze(),
       onToggleXRay: () => this.toggleXRay(),
+      onToggleSound: () => this.toggleSound(),
     });
     this.setupRound(this.currentSeed);
   }
@@ -212,6 +216,7 @@ export class GameController {
       this.rafId = null;
     }
     this.input.destroy();
+    this.sound.destroy();
   }
 
   async setMode(mode: GameMode): Promise<void> {
@@ -269,12 +274,22 @@ export class GameController {
 
   toggleXRay(): void {
     this.xrayEnabled = !this.xrayEnabled;
+    this.sound.playUiClick();
+    this.emitHud();
+  }
+
+  toggleSound(): void {
+    const enabled = this.sound.toggle();
+    if (enabled) {
+      this.sound.playUiClick();
+    }
     this.emitHud();
   }
 
   newMaze(): void {
     const nextSeed = Math.floor(Math.random() * 0xffffffff);
     this.paused = false;
+    this.sound.playUiClick();
     this.setupRound(nextSeed);
   }
 
@@ -282,6 +297,7 @@ export class GameController {
     this.score0 = 0;
     this.score1 = 0;
     this.paused = false;
+    this.sound.playUiClick();
     this.setupRound(this.currentSeed);
   }
 
@@ -395,15 +411,52 @@ export class GameController {
 
     this.prevTanks = this.world.tanks.map((t) => ({ x: t.x, y: t.y, angle: t.angle }));
     this.prevBullets = new WeakMap<BulletState, { x: number; y: number; bounces: number }>();
+    const prevBulletSet = new Set<BulletState>(this.world.bullets);
     for (const b of this.world.bullets) {
       this.prevBullets.set(b, { x: b.x, y: b.y, bounces: b.bounces });
     }
 
     const res = this.world.step([act0, act1]);
 
+    for (const shooterId of res.firedBy) {
+      this.sound.playFire(shooterId === 0);
+    }
+
+    let maxBounce = 0;
+    let hadBounce = false;
+    for (const b of this.world.bullets) {
+      const prev = this.prevBullets.get(b);
+      if (prev && b.bounces > prev.bounces) {
+        hadBounce = true;
+        if (b.bounces > maxBounce) maxBounce = b.bounces;
+      }
+    }
+    for (const hb of res.hitBounces) {
+      if (hb > 0) {
+        hadBounce = true;
+        if (hb > maxBounce) maxBounce = hb;
+      }
+    }
+    if (hadBounce) {
+      this.sound.playBounce(maxBounce);
+    }
+
+    if (res.killedIds.length === 0 && prevBulletSet.size > 0) {
+      const liveSet = new Set(this.world.bullets);
+      for (const b of prevBulletSet) {
+        if (!liveSet.has(b)) {
+          this.sound.playBulletExpire();
+          break;
+        }
+      }
+    }
+
     for (const killedId of res.killedIds) {
       const t = this.world.tanks[killedId];
       this.renderer.spawnExplosion(t.x, t.y, killedId === 0 ? '#1ce01c' : '#e61919');
+    }
+    if (res.killedIds.length > 0) {
+      this.sound.playExplosion();
     }
 
     const alive0 = this.world.tanks[0].alive;
@@ -412,22 +465,26 @@ export class GameController {
     if (!alive0 || !alive1) {
       if (!alive0 && !alive1) {
         this.statusBanner = 'Draw — Mutual elimination';
+        this.sound.playRoundOutcome('draw');
       } else if (alive0 && !alive1) {
         this.score0++;
         this.statusBanner =
           this.mode === 'human_vs_ai'
             ? 'You win! (+1)'
             : `${this.player0Display()} scores! (+1)`;
+        this.sound.playRoundOutcome('win');
       } else {
         this.score1++;
         this.statusBanner =
           this.mode === 'human_vs_ai'
             ? `${BOT_DISPLAY_NAME[this.bot1Kind]} wins! (+1)`
             : `${this.player1Display()} scores! (+1)`;
+        this.sound.playRoundOutcome(this.mode === 'human_vs_ai' ? 'loss' : 'win');
       }
       this.roundEndCooldown = 1.6;
     } else if (this.world.stepCount >= GAME_CONFIG.simulation.max_episode_steps) {
       this.statusBanner = 'Time up (45s) — Draw';
+      this.sound.playRoundOutcome('draw');
       this.roundEndCooldown = 1.4;
     }
 
@@ -504,6 +561,7 @@ export class GameController {
       xrayTankIndex: this.xrayTankIndex,
       paused: this.paused,
       xrayEnabled: this.xrayEnabled,
+      soundEnabled: this.sound.isEnabled(),
       score0: this.score0,
       score1: this.score1,
       ammo0: GAME_CONFIG.tank.max_bullets - (this.world.tanks[0]?.activeBullets ?? 0),

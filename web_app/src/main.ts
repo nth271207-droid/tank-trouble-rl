@@ -25,6 +25,7 @@ const botMatchupGroup = el<HTMLDivElement>('bot-matchup-group');
 const xrayTargetSelect = el<HTMLSelectElement>('xray-target-select');
 const xrayTargetGroup = el<HTMLDivElement>('xray-target-group');
 const xrayToggle = el<HTMLInputElement>('xray-toggle');
+const soundToggle = el<HTMLInputElement>('sound-toggle');
 const btnNewMaze = el<HTMLButtonElement>('btn-new-maze');
 const btnPause = el<HTMLButtonElement>('btn-pause');
 const btnReset = el<HTMLButtonElement>('btn-reset');
@@ -129,6 +130,7 @@ function updateHud(state: HudState): void {
   xrayTargetSelect.value = String(state.xrayTankIndex);
 
   xrayToggle.checked = state.xrayEnabled;
+  soundToggle.checked = state.soundEnabled;
   btnPause.textContent = state.paused ? 'Resume (P)' : 'Pause (P)';
   xrayTargetEl.textContent = state.xrayTargetLabel;
   renderProbs(state.probs);
@@ -179,6 +181,10 @@ xrayTargetSelect.addEventListener('change', () => {
 
 xrayToggle.addEventListener('change', () => {
   controller.toggleXRay();
+});
+
+soundToggle.addEventListener('change', () => {
+  controller.toggleSound();
 });
 
 btnNewMaze.addEventListener('click', () => controller.newMaze());
