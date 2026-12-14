@@ -1,24 +1,21 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tank Trouble RL — Người đấu Máy &amp; Bot vs. Bot</title>
+    <title>Tank Trouble RL</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-dot"></span>
-          <div>
-            <h1>Tank Trouble RL</h1>
-            <p class="subtitle">Self-Play PPO, Laika Pro &amp; Laika-lite — Chạy trực tiếp trên trình duyệt</p>
-          </div>
+          <h1>Tank Trouble RL</h1>
         </div>
         <div class="topbar-right">
-          <nav class="nav-tabs" aria-label="Chế độ hiển thị">
-            <button id="tab-arena" type="button" class="tab-btn active">Đấu trường 60 FPS</button>
-            <button id="tab-metrics" type="button" class="tab-btn">Báo cáo Thực nghiệm (AI Metrics)</button>
+          <nav class="nav-tabs" aria-label="View">
+            <button id="tab-arena" type="button" class="tab-btn active">Arena</button>
+            <button id="tab-metrics" type="button" class="tab-btn">Metrics</button>
           </nav>
           <div class="badges">
             <span id="seed-badge" class="badge">Seed #42</span>
@@ -32,7 +29,7 @@
           <div class="scoreboard">
             <div class="player-card green">
               <div class="player-meta">
-                <span id="p0-name" class="player-name">Người Chơi</span>
+                <span id="p0-name" class="player-name">Player</span>
                 <div id="ammo-0" class="ammo-row"></div>
               </div>
               <span id="score-0" class="score-num">0</span>
@@ -53,48 +50,48 @@
             <canvas id="arena-canvas"></canvas>
           </div>
 
-          <div id="status-banner" class="status-banner">Đang khởi tạo...</div>
+          <div id="status-banner" class="status-banner">Ready</div>
         </section>
 
         <aside class="sidebar">
           <div class="panel-card">
-            <h2>Điều khiển trận đấu</h2>
+            <h2>Match</h2>
 
             <div class="control-row">
-              <label for="mode-select">Chế độ chơi</label>
+              <label for="mode-select">Mode</label>
               <select id="mode-select">
-                <option value="human_vs_ai" selected>Người vs. Máy</option>
-                <option value="bot_vs_bot">Bot vs. Bot (Tùy chọn 2 Bot)</option>
+                <option value="human_vs_ai" selected>Human vs. AI</option>
+                <option value="bot_vs_bot">Bot vs. Bot</option>
               </select>
             </div>
 
             <div id="opponent-group" class="control-row">
-              <label for="opponent-select">Đối thủ AI</label>
+              <label for="opponent-select">Opponent</label>
               <select id="opponent-select">
-                <option value="laika" selected>Laika Pro (Full AI)</option>
-                <option value="rule">Rule-Based AI (Laika-lite)</option>
-                <option value="rl_easy">RL Easy (PPO Stage 1)</option>
-                <option value="rl_medium">RL Medium (PPO Stage 2)</option>
-                <option value="rl_hard">RL Hard (PPO Self-Play)</option>
+                <option value="laika" selected>Laika Pro</option>
+                <option value="rule">Rule AI</option>
+                <option value="rl_easy">RL Easy</option>
+                <option value="rl_medium">RL Medium</option>
+                <option value="rl_hard">RL Hard</option>
               </select>
             </div>
 
             <div id="bot-matchup-group" class="bot-matchup-grid" style="display: none">
               <div class="control-row">
-                <label for="bot0-select">Bot 1 (Xe Xanh Lá)</label>
+                <label for="bot0-select">Green Bot</label>
                 <select id="bot0-select">
-                  <option value="laika">Laika Pro (Full AI)</option>
-                  <option value="rule">Rule AI (Laika-lite)</option>
+                  <option value="laika">Laika Pro</option>
+                  <option value="rule">Rule AI</option>
                   <option value="rl_easy">RL Easy</option>
                   <option value="rl_medium">RL Medium</option>
                   <option value="rl_hard" selected>RL Hard</option>
                 </select>
               </div>
               <div class="control-row">
-                <label for="bot1-select">Bot 2 (Xe Đỏ)</label>
+                <label for="bot1-select">Red Bot</label>
                 <select id="bot1-select">
-                  <option value="laika" selected>Laika Pro (Full AI)</option>
-                  <option value="rule">Rule AI (Laika-lite)</option>
+                  <option value="laika" selected>Laika Pro</option>
+                  <option value="rule">Rule AI</option>
                   <option value="rl_easy">RL Easy</option>
                   <option value="rl_medium">RL Medium</option>
                   <option value="rl_hard">RL Hard</option>
@@ -103,46 +100,42 @@
             </div>
 
             <div id="xray-target-group" class="control-row" style="display: none">
-              <label for="xray-target-select">Soi AI X-Ray trên xe</label>
+              <label for="xray-target-select">X-Ray Target</label>
               <select id="xray-target-select">
-                <option value="0" selected>Bot 1 (Xe Xanh Lá)</option>
-                <option value="1">Bot 2 (Xe Đỏ)</option>
+                <option value="0" selected>Green Bot</option>
+                <option value="1">Red Bot</option>
               </select>
             </div>
 
             <div class="btn-grid">
-              <button id="btn-new-maze" type="button" class="btn primary">Mê cung mới (R)</button>
-              <button id="btn-pause" type="button" class="btn">Tạm dừng (P)</button>
-              <button id="btn-reset" type="button" class="btn">Reset ván</button>
+              <button id="btn-new-maze" type="button" class="btn primary">New Maze (R)</button>
+              <button id="btn-pause" type="button" class="btn">Pause (P)</button>
+              <button id="btn-reset" type="button" class="btn">Reset</button>
             </div>
 
             <label class="toggle-row" for="xray-toggle">
-              <span>
-                <strong>AI X-Ray Overlay (X)</strong>
-                <small>Tia tường, tia nảy, BFS &amp; hướng né đạn</small>
-              </span>
+              <span><strong>AI X-Ray (X)</strong></span>
               <input id="xray-toggle" type="checkbox" checked />
             </label>
 
-            <div class="controls-hint">
-              <span><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> Di chuyển &amp; Xoay</span>
-              <span><kbd>Space</kbd> Bắn đạn (tối đa 5 viên)</span>
+            <div id="controls-hint" class="controls-hint">
+              <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move &middot; <kbd>Space</kbd> Fire</span>
             </div>
           </div>
 
           <div class="panel-card">
             <div class="panel-header">
-              <h2>Xác suất hành động AI</h2>
-              <span id="xray-target-label" class="pill-small">AI Đối Thủ</span>
+              <h2>AI Policy</h2>
+              <span id="xray-target-label" class="pill-small">Laika Pro</span>
             </div>
             <div id="prob-bars" class="prob-container"></div>
 
-            <div class="xray-legend">
-              <span><i class="dot sky"></i>12 tia tường</span>
-              <span><i class="dot red"></i>Tia nảy khóa mục tiêu</span>
-              <span><i class="dot emerald"></i>Hướng BFS</span>
-              <span><i class="dot orange"></i>Đạn nguy hiểm</span>
-              <span><i class="dot magenta"></i>Hướng né 1-bounce</span>
+            <div id="xray-legend" class="xray-legend">
+              <span><i class="dot sky"></i>Wall rays</span>
+              <span><i class="dot red"></i>Aim lock</span>
+              <span><i class="dot emerald"></i>BFS path</span>
+              <span><i class="dot orange"></i>Bullet threat</span>
+              <span><i class="dot magenta"></i>Dodge vector</span>
             </div>
           </div>
         </aside>

@@ -369,7 +369,7 @@ kbd {
 
 .prob-row {
   display: grid;
-  grid-template-columns: 44px 1fr 36px;
+  grid-template-columns: 46px 1fr 38px;
   align-items: center;
   gap: 8px;
   font-size: 0.78rem;
@@ -488,7 +488,9 @@ kbd {
 }
 
 .metrics-view[hidden],
-.workspace[hidden] {
+.workspace[hidden],
+.controls-hint[hidden],
+.xray-legend[hidden] {
   display: none !important;
 }
 

@@ -78,7 +78,7 @@ function formatStepLabel(steps: number): string {
 function formatTimestamp(iso: string): string {
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleString('vi-VN', { hour12: false });
+  return dt.toLocaleString('en-US', { hour12: false });
 }
 
 interface ComparisonRow {
@@ -110,7 +110,7 @@ export class MetricsPanel {
     this.container.innerHTML = `
       <div class="metrics-state-card">
         <div class="metrics-spinner"></div>
-        <p>Đang tải báo cáo thực nghiệm từ <code>./models/metrics.json</code>...</p>
+        <p>Loading benchmark data...</p>
       </div>
     `;
 
@@ -127,9 +127,9 @@ export class MetricsPanel {
       const msg = err instanceof Error ? err.message : String(err);
       this.container.innerHTML = `
         <div class="metrics-state-card error">
-          <h3>Không thể tải dữ liệu metrics.json</h3>
+          <h3>Failed to load metrics.json</h3>
           <p>${this.escapeHtml(msg)}</p>
-          <button id="metrics-retry-btn" type="button" class="btn">Thử tải lại</button>
+          <button id="metrics-retry-btn" type="button" class="btn">Retry</button>
         </div>
       `;
       this.container.querySelector('#metrics-retry-btn')?.addEventListener('click', () => {
@@ -153,12 +153,12 @@ export class MetricsPanel {
     const rl = data.rl_models ?? {};
     return [
       {
-        label: 'Random Bot',
-        sublabel: 'Baseline ngẫu nhiên',
+        label: 'RandomBot',
+        sublabel: 'Uniform random',
         vsRandom: b['RandomBot_vs_RandomBot'],
       },
       {
-        label: 'Rule-Based AI',
+        label: 'Rule AI',
         sublabel: 'Laika-lite (BFS + Bounce Aim)',
         vsRandom: b['RuleBasedBot_vs_RandomBot'],
         vsRule: b['RuleBasedBot_vs_RuleBasedBot'],
@@ -197,7 +197,7 @@ export class MetricsPanel {
 
   private renderLearningCurveSvg(history: TrainingHistoryEntry[]): string {
     if (history.length === 0) {
-      return '<div class="muted">Chưa có dữ liệu training_history trong metrics.json.</div>';
+      return '<div class="muted">No training history found in metrics.json.</div>';
     }
 
     const width = 620;
@@ -286,7 +286,7 @@ export class MetricsPanel {
 
     return `
       <div class="chart-svg-wrap">
-        <svg id="learning-curve-svg" viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Biểu đồ Win Rate và Self-Kill Rate qua quá trình huấn luyện">
+        <svg id="learning-curve-svg" viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Win Rate and Self-Kill Rate learning curves">
           ${stageSvg}
           ${yGridSvg}
           ${xGridSvg}
@@ -308,10 +308,10 @@ export class MetricsPanel {
         <div id="lc-tooltip" class="chart-tooltip" hidden></div>
       </div>
       <div class="chart-legend">
-        <span><i class="legend-line sky"></i>Win Rate (TB trượt)</span>
+        <span><i class="legend-line sky"></i>Win Rate (MA)</span>
         <span><i class="legend-line sky-raw"></i>Win Rate (Raw)</span>
-        <span><i class="legend-line red"></i>Suicide / Self-Kill (TB trượt)</span>
-        <span><i class="legend-line red-raw"></i>Suicide Rate (Raw)</span>
+        <span><i class="legend-line red"></i>Self-Kill (MA)</span>
+        <span><i class="legend-line red-raw"></i>Self-Kill (Raw)</span>
       </div>
     `;
   }
@@ -361,7 +361,7 @@ export class MetricsPanel {
             cursorX += barW + 3;
             return `
               <rect x="${bx.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${barColors[sIdx]}" opacity="${row.highlight ? '1' : '0.88'}">
-                <title>${row.label} — ${['vs Random', 'vs Rule AI', 'vs Laika Pro'][sIdx]}: ${pct.toFixed(1)}% Win | ${(m.self_kill_rate * 100).toFixed(1)}% SK</title>
+                <title>${row.label} — ${['vs. RandomBot', 'vs. Rule AI', 'vs. Laika Pro'][sIdx]}: ${pct.toFixed(1)}% Win | ${(m.self_kill_rate * 100).toFixed(1)}% SK</title>
               </rect>
               <text x="${(bx + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" class="chart-bar-val">${Math.round(pct)}</text>
             `;
@@ -378,7 +378,7 @@ export class MetricsPanel {
 
     return `
       <div class="chart-svg-wrap">
-        <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="So sánh tỷ lệ thắng các Agent">
+        <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Agent win rate comparison">
           ${yGrid}
           <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.35)" />
           <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.35)" />
@@ -386,9 +386,9 @@ export class MetricsPanel {
         </svg>
       </div>
       <div class="chart-legend">
-        <span><i class="legend-swatch" style="background:#38bdf8"></i>vs RandomBot</span>
-        <span><i class="legend-swatch" style="background:#10b981"></i>vs Rule AI</span>
-        <span><i class="legend-swatch" style="background:#a855f7"></i>vs Laika Pro</span>
+        <span><i class="legend-swatch" style="background:#38bdf8"></i>vs. RandomBot</span>
+        <span><i class="legend-swatch" style="background:#10b981"></i>vs. Rule AI</span>
+        <span><i class="legend-swatch" style="background:#a855f7"></i>vs. Laika Pro</span>
       </div>
     `;
   }
@@ -464,7 +464,7 @@ export class MetricsPanel {
 
       tooltip.innerHTML = `
         <strong>Update #${nearest.update}</strong> · Step ${nearest.global_step.toLocaleString('en-US')} (Stage ${nearest.stage})<br />
-        Win Rate: <b>${(nearest.win_rate * 100).toFixed(1)}%</b> · Suicide: <b>${(nearest.self_kill_rate * 100).toFixed(1)}%</b><br />
+        Win Rate: <b>${(nearest.win_rate * 100).toFixed(1)}%</b> · Self-Kill: <b>${(nearest.self_kill_rate * 100).toFixed(1)}%</b><br />
         Return: ${nearest.avg_return.toFixed(2)} · Entropy: ${nearest.entropy.toFixed(3)} · ${nearest.sps.toFixed(0)} sps
       `;
       tooltip.hidden = false;
@@ -490,51 +490,50 @@ export class MetricsPanel {
     this.container.innerHTML = `
       <div class="metrics-header-bar panel-card">
         <div>
-          <h2>Báo cáo Thực nghiệm Khoa học (AI Metrics)</h2>
+          <h2>AI Benchmark Metrics</h2>
           <p class="subtitle">
-            Nguồn: <code>web_app/public/models/metrics.json</code> · Cập nhật: ${formatTimestamp(data.generated_at)}
-            · Đánh giá cố định seed: <strong>${data.eval_matches} trận / cặp đấu</strong>
+            ${data.eval_matches} fixed-seed matches per matchup &middot; Updated ${formatTimestamp(data.generated_at)}
           </p>
         </div>
-        <button id="metrics-refresh-btn" type="button" class="btn">Tải lại số liệu</button>
+        <button id="metrics-refresh-btn" type="button" class="btn">Refresh</button>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card">
-          <span class="kpi-label">RL Hard vs RandomBot</span>
+          <span class="kpi-label">RL Hard vs. RandomBot</span>
           <strong class="kpi-value accent-blue">${pctStr(rlHard?.vs_RandomBot?.win_rate)}</strong>
-          <small>Self-kill: ${pctStr(rlHard?.vs_RandomBot?.self_kill_rate)} · TB ${rlHard?.vs_RandomBot?.avg_episode_length_sec ?? '—'}s/trận</small>
+          <small>Self-kill: ${pctStr(rlHard?.vs_RandomBot?.self_kill_rate)} &middot; Avg ${rlHard?.vs_RandomBot?.avg_episode_length_sec ?? '—'}s/match</small>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">RL Hard vs Rule-Based AI</span>
+          <span class="kpi-label">RL Hard vs. Rule AI</span>
           <strong class="kpi-value accent-green">${pctStr(rlHard?.vs_RuleBasedBot?.win_rate)}</strong>
-          <small>Self-kill: ${pctStr(rlHard?.vs_RuleBasedBot?.self_kill_rate)} (vs Laika Pro: ${pctStr(laikaVsRule?.win_rate)})</small>
+          <small>Self-kill: ${pctStr(rlHard?.vs_RuleBasedBot?.self_kill_rate)} (Laika Pro: ${pctStr(laikaVsRule?.win_rate)})</small>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">RL Hard vs Laika Pro</span>
+          <span class="kpi-label">RL Hard vs. Laika Pro</span>
           <strong class="kpi-value accent-purple">${pctStr(rlHard?.vs_LaikaBot?.win_rate)}</strong>
-          <small>Self-kill: ${pctStr(rlHard?.vs_LaikaBot?.self_kill_rate)} · TB ${rlHard?.vs_LaikaBot?.avg_episode_length_sec ?? '—'}s/trận</small>
+          <small>Self-kill: ${pctStr(rlHard?.vs_LaikaBot?.self_kill_rate)} &middot; Avg ${rlHard?.vs_LaikaBot?.avg_episode_length_sec ?? '—'}s/match</small>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Quy mô huấn luyện PPO</span>
+          <span class="kpi-label">PPO Training Scale</span>
           <strong class="kpi-value">${history.length} updates</strong>
-          <small>${totalTrainSteps.toLocaleString('en-US')} bước · Mạng 104 → 384×384×192 → [3,3,2]</small>
+          <small>${totalTrainSteps.toLocaleString('en-US')} steps &middot; 104 &rarr; 384&times;384&times;192 &rarr; [3,3,2]</small>
         </div>
       </div>
 
       <div class="charts-grid">
         <div class="panel-card chart-card">
           <div class="panel-header">
-            <h3>Đường cong học: Win Rate &amp; Suicide Rate</h3>
-            <span class="pill-small">Di chuột vào biểu đồ để soi điểm</span>
+            <h3>Learning Curve: Win Rate &amp; Self-Kill Rate</h3>
+            <span class="pill-small">Hover to inspect</span>
           </div>
           ${this.renderLearningCurveSvg(history)}
         </div>
 
         <div class="panel-card chart-card">
           <div class="panel-header">
-            <h3>So sánh Tỷ lệ thắng (${data.eval_matches} trận / đối thủ)</h3>
-            <span class="pill-small">Baselines vs PPO</span>
+            <h3>Win Rate Comparison (${data.eval_matches} matches / opponent)</h3>
+            <span class="pill-small">Baselines vs. PPO</span>
           </div>
           ${this.renderComparisonBarSvg(rows)}
         </div>
@@ -542,18 +541,18 @@ export class MetricsPanel {
 
       <div class="panel-card">
         <div class="panel-header">
-          <h3>Bảng đối chứng chi tiết (${data.eval_matches} trận cố định seed)</h3>
-          <span class="pill-small">SK = Tỷ lệ tự bắn trúng mình</span>
+          <h3>Detailed Matchup Results (${data.eval_matches} fixed seeds)</h3>
+          <span class="pill-small">SK = Self-Kill Rate</span>
         </div>
         <div class="table-scroll">
           <table class="metrics-table">
             <thead>
               <tr>
-                <th>Tác nhân / Checkpoint</th>
-                <th class="num">vs RandomBot</th>
-                <th class="num">vs Rule-Based AI</th>
-                <th class="num">vs Laika Pro</th>
-                <th class="num">Thời lượng TB (vs Rule / Laika)</th>
+                <th>Agent / Checkpoint</th>
+                <th class="num">vs. RandomBot</th>
+                <th class="num">vs. Rule AI</th>
+                <th class="num">vs. Laika Pro</th>
+                <th class="num">Avg Duration (vs. Rule / Laika)</th>
               </tr>
             </thead>
             <tbody>
@@ -581,29 +580,29 @@ export class MetricsPanel {
       </div>
 
       <div class="panel-card">
-        <h3>Tóm tắt kiến trúc &amp; phương pháp khoa học</h3>
+        <h3>Architecture &amp; Methodology</h3>
         <div class="methodology-grid">
           <div class="method-item">
-            <strong>1. Mô hình hóa MDP (Ego-Centric 104 chiều)</strong>
+            <strong>1. 104-Dim Ego-Centric MDP</strong>
             <p>
-              Bao gồm 12 tia cảm biến tường, 3 tia ngắm nảy tường tối đa 3 lần nảy, đường dẫn ngắn nhất BFS/A*,
-              Top-6 đạn nguy hiểm kèm radar dự báo nảy tường 0–2 lần, và trạng thái nòng an toàn.
-              Hành động đồng thời <code>MultiDiscrete([3, 3, 2])</code>.
+              Combines 12 wall raycasts, 3 multi-bounce aiming rays (up to 3 bounces), all-pairs BFS navigation,
+              top-6 bullet tracking with a 0&ndash;2 bounce threat radar, and firing-cone safety checks under
+              <code>MultiDiscrete([3, 3, 2])</code> control.
             </p>
           </div>
           <div class="method-item">
-            <strong>2. Động lực học 2D &amp; Parity Python–TS &lt; 1e-5</strong>
+            <strong>2. 2D Physics &amp; Python&ndash;TS Parity (&lt; 1e-5)</strong>
             <p>
-              Bước mô phỏng cố định <code>dt = 1/30s</code>, gia tốc CPU bằng <code>Numba @njit</code>,
-              PRNG mê cung <code>Mulberry32</code> và engine <code>TypeScript</code> đọc chung <code>shared/config.json</code>,
-              đạt sai số khớp tuyệt đối <code>&lt; 1e-5</code> trên Vitest 100 bước.
+              Fixed timestep <code>dt = 1/30s</code> accelerated via <code>Numba @njit</code>, deterministic
+              <code>Mulberry32</code> mazes, and a mirrored TypeScript engine sharing <code>shared/config.json</code>,
+              verified within <code>&lt; 1e-5</code> across 100 Vitest steps.
             </p>
           </div>
           <div class="method-item">
-            <strong>3. Huấn luyện Hybrid BC + Mixed-League PPO</strong>
+            <strong>3. Hybrid Win-Filtered BC + Mixed-League PPO</strong>
             <p>
-              Khởi tạo từ Behavioral Cloning lọc trận thắng rồi tinh chỉnh bằng PPO trên GPU RTX 4050 CUDA,
-              giảm dần KL anchor về 0 trong giải đấu hỗn hợp (Laika Pro, Rule AI, Self-Play Pool).
+              Warm-started from win-filtered Behavioral Cloning and fine-tuned with PPO on an RTX 4050 CUDA GPU
+              using decaying KL anchoring inside a mixed league (Laika Pro, Rule AI, and a Self-Play snapshot pool).
             </p>
           </div>
         </div>

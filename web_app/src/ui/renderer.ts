@@ -345,6 +345,8 @@ export class ArenaRenderer {
     }
 
     // 6. Iconic Classic Green & Red Vector Tanks
+    void options.player0Label;
+    void options.player1Label;
     for (const tank of tanksToDraw) {
       if (!tank.alive) continue;
       const isP0 = tank.tankId === 0;
@@ -355,7 +357,6 @@ export class ArenaRenderer {
         world.config.tank.width,
         world.config.tank.barrel_length,
         isP0 ? CLASSIC_TANK_PALETTES[0] : CLASSIC_TANK_PALETTES[1],
-        isP0 ? options.player0Label : options.player1Label,
       );
     }
 
@@ -406,22 +407,11 @@ export class ArenaRenderer {
     width: number,
     barrelLen: number,
     palette: TankPalette,
-    tag: string,
   ): void {
     ctx.save();
     ctx.translate(tank.x, tank.y);
 
-    // 1. Crisp readable mini label above tank (dark text + white halo)
-    ctx.font = '700 10px Inter, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.strokeText(tag, 0, -width * 0.90);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillText(tag, 0, -width * 0.90);
-
-    // 2. Ground drop shadow in world space (+2.0, +2.4)
+    // 1. Ground drop shadow in world space (+2.0, +2.4)
     ctx.save();
     ctx.translate(2.0, 2.4);
     ctx.rotate(tank.angle);

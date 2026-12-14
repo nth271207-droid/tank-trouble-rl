@@ -44,6 +44,8 @@ const timerEl = el<HTMLSpanElement>('timer-badge');
 const bannerEl = el<HTMLDivElement>('status-banner');
 const xrayTargetEl = el<HTMLSpanElement>('xray-target-label');
 const probContainer = el<HTMLDivElement>('prob-bars');
+const controlsHintEl = el<HTMLDivElement>('controls-hint');
+const xrayLegendEl = el<HTMLDivElement>('xray-legend');
 
 function renderAmmoPips(container: HTMLElement, remaining: number, max: number, colorClass: string): void {
   let html = '';
@@ -66,7 +68,7 @@ function renderProbBar(label: string, prob: number, highlight: boolean): string 
 
 function renderProbs(probs: ActionProbabilities | null): void {
   if (!probs) {
-    probContainer.innerHTML = '<div class="muted">Đang chờ tín hiệu suy luận...</div>';
+    probContainer.innerHTML = '<div class="muted">Waiting for AI telemetry...</div>';
     return;
   }
   const mMax = Math.max(...probs.move);
@@ -75,32 +77,37 @@ function renderProbs(probs: ActionProbabilities | null): void {
 
   probContainer.innerHTML = `
     <div class="prob-group">
-      <div class="prob-title">Di chuyển</div>
-      ${renderProbBar('Lùi', probs.move[0], probs.move[0] === mMax)}
-      ${renderProbBar('Dừng', probs.move[1], probs.move[1] === mMax)}
-      ${renderProbBar('Tiến', probs.move[2], probs.move[2] === mMax)}
+      <div class="prob-title">Move</div>
+      ${renderProbBar('Rev', probs.move[0], probs.move[0] === mMax)}
+      ${renderProbBar('Idle', probs.move[1], probs.move[1] === mMax)}
+      ${renderProbBar('Fwd', probs.move[2], probs.move[2] === mMax)}
     </div>
     <div class="prob-group">
-      <div class="prob-title">Xoay nòng</div>
-      ${renderProbBar('Trái', probs.turn[0], probs.turn[0] === tMax)}
-      ${renderProbBar('Giữ', probs.turn[1], probs.turn[1] === tMax)}
-      ${renderProbBar('Phải', probs.turn[2], probs.turn[2] === tMax)}
+      <div class="prob-title">Turn</div>
+      ${renderProbBar('Left', probs.turn[0], probs.turn[0] === tMax)}
+      ${renderProbBar('Hold', probs.turn[1], probs.turn[1] === tMax)}
+      ${renderProbBar('Right', probs.turn[2], probs.turn[2] === tMax)}
     </div>
     <div class="prob-group">
-      <div class="prob-title">Khai hỏa</div>
-      ${renderProbBar('Giữ', probs.fire[0], probs.fire[0] === fMax)}
-      ${renderProbBar('Bắn', probs.fire[1], probs.fire[1] === fMax)}
+      <div class="prob-title">Fire</div>
+      ${renderProbBar('Hold', probs.fire[0], probs.fire[0] === fMax)}
+      ${renderProbBar('Fire', probs.fire[1], probs.fire[1] === fMax)}
     </div>
   `;
 }
 
 function updateHud(state: HudState): void {
+  const isBotVsBot = state.mode === 'bot_vs_bot';
+  const isMirror = isBotVsBot && state.bot0 === state.bot1;
   p0NameEl.textContent =
-    state.mode === 'human_vs_ai' ? 'Người Chơi' : `${BOT_DISPLAY_NAME[state.bot0]} #1`;
-  p1NameEl.textContent =
     state.mode === 'human_vs_ai'
-      ? BOT_DISPLAY_NAME[state.bot1]
-      : `${BOT_DISPLAY_NAME[state.bot1]} #2`;
+      ? 'Player'
+      : isMirror
+        ? `${BOT_DISPLAY_NAME[state.bot0]} (Green)`
+        : BOT_DISPLAY_NAME[state.bot0];
+  p1NameEl.textContent = isMirror
+    ? `${BOT_DISPLAY_NAME[state.bot1]} (Red)`
+    : BOT_DISPLAY_NAME[state.bot1];
 
   score0El.textContent = String(state.score0);
   score1El.textContent = String(state.score1);
@@ -110,10 +117,11 @@ function updateHud(state: HudState): void {
   timerEl.textContent = `${state.roundTimeSec.toFixed(1)}s / 45s`;
   bannerEl.textContent = state.statusBanner;
 
-  const isBotVsBot = state.mode === 'bot_vs_bot';
   opponentGroup.style.display = isBotVsBot ? 'none' : 'flex';
   botMatchupGroup.style.display = isBotVsBot ? 'grid' : 'none';
   xrayTargetGroup.style.display = isBotVsBot ? 'flex' : 'none';
+  controlsHintEl.hidden = isBotVsBot;
+  xrayLegendEl.hidden = !state.xrayEnabled;
 
   opponentSelect.value = state.bot1;
   bot0Select.value = state.bot0;
@@ -121,7 +129,7 @@ function updateHud(state: HudState): void {
   xrayTargetSelect.value = String(state.xrayTankIndex);
 
   xrayToggle.checked = state.xrayEnabled;
-  btnPause.textContent = state.paused ? 'Tiếp tục (P)' : 'Tạm dừng (P)';
+  btnPause.textContent = state.paused ? 'Resume (P)' : 'Pause (P)';
   xrayTargetEl.textContent = state.xrayTargetLabel;
   renderProbs(state.probs);
 }

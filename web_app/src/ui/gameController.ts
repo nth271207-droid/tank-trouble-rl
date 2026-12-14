@@ -16,7 +16,7 @@ export const BOT_DISPLAY_NAME: Record<BotKind, string> = {
   laika: 'Laika Pro',
   rule: 'Rule AI',
   rl_easy: 'RL Easy',
-  rl_medium: 'RL Med',
+  rl_medium: 'RL Medium',
   rl_hard: 'RL Hard',
 };
 
@@ -64,7 +64,7 @@ export class GameController {
   private loadingModel = false;
 
   private lastProbs: ActionProbabilities | null = null;
-  private statusBanner = 'Sẵn sàng! Điều khiển WASD / Mũi tên + Space để bắn.';
+  private statusBanner = 'Ready';
   private roundEndCooldown = 0;
   private rafId: number | null = null;
   private lastFrameTime = 0;
@@ -113,7 +113,7 @@ export class GameController {
     if (uniqueToLoad.length === 0) return;
 
     this.loadingModel = true;
-    this.statusBanner = 'Đang nạp trọng số AI...';
+    this.statusBanner = 'Loading AI model...';
     this.emitHud();
     try {
       await Promise.all(
@@ -124,7 +124,7 @@ export class GameController {
       );
       this.statusBanner = this.defaultReadyBanner();
     } catch (err) {
-      this.statusBanner = `Lỗi nạp model: ${err instanceof Error ? err.message : String(err)}`;
+      this.statusBanner = `Model load error: ${err instanceof Error ? err.message : String(err)}`;
     } finally {
       this.loadingModel = false;
       this.emitHud();
@@ -132,20 +132,24 @@ export class GameController {
   }
 
   private player0Display(): string {
-    return this.mode === 'human_vs_ai' ? 'Bạn (P1)' : `${BOT_DISPLAY_NAME[this.bot0Kind]} #1`;
+    if (this.mode === 'human_vs_ai') return 'Player';
+    return this.bot0Kind === this.bot1Kind
+      ? `${BOT_DISPLAY_NAME[this.bot0Kind]} (Green)`
+      : BOT_DISPLAY_NAME[this.bot0Kind];
   }
 
   private player1Display(): string {
-    return this.mode === 'human_vs_ai'
-      ? BOT_DISPLAY_NAME[this.bot1Kind]
-      : `${BOT_DISPLAY_NAME[this.bot1Kind]} #2`;
+    if (this.mode === 'human_vs_ai') return BOT_DISPLAY_NAME[this.bot1Kind];
+    return this.bot0Kind === this.bot1Kind
+      ? `${BOT_DISPLAY_NAME[this.bot1Kind]} (Red)`
+      : BOT_DISPLAY_NAME[this.bot1Kind];
   }
 
   private defaultReadyBanner(): string {
     if (this.mode === 'bot_vs_bot') {
-      return `Bot vs. Bot: ${this.player0Display()} (Xanh lá) đấu ${this.player1Display()} (Đỏ).`;
+      return `${this.player0Display()} vs. ${this.player1Display()}`;
     }
-    return `Người (Xanh lá) vs. ${BOT_DISPLAY_NAME[this.bot1Kind]} (Đỏ) — WASD / Mũi tên + Space.`;
+    return `Player vs. ${BOT_DISPLAY_NAME[this.bot1Kind]}`;
   }
 
   private setupRound(seed: number): void {
@@ -253,13 +257,13 @@ export class GameController {
   setPaused(paused: boolean): void {
     if (this.paused === paused) return;
     this.paused = paused;
-    this.statusBanner = this.paused ? 'Đã tạm dừng (nhấn P để tiếp tục).' : this.defaultReadyBanner();
+    this.statusBanner = this.paused ? 'Paused — Press P to resume' : this.defaultReadyBanner();
     this.emitHud();
   }
 
   togglePause(): void {
     this.paused = !this.paused;
-    this.statusBanner = this.paused ? 'Đã tạm dừng (nhấn P để tiếp tục).' : this.defaultReadyBanner();
+    this.statusBanner = this.paused ? 'Paused — Press P to resume' : this.defaultReadyBanner();
     this.emitHud();
   }
 
@@ -407,23 +411,23 @@ export class GameController {
 
     if (!alive0 || !alive1) {
       if (!alive0 && !alive1) {
-        this.statusBanner = 'Hòa! Cả hai xe tăng đều bị hạ.';
+        this.statusBanner = 'Draw — Mutual elimination';
       } else if (alive0 && !alive1) {
         this.score0++;
         this.statusBanner =
           this.mode === 'human_vs_ai'
-            ? 'Bạn thắng hiệp này! (+1)'
-            : `${this.player0Display()} ghi điểm! (+1)`;
+            ? 'You win! (+1)'
+            : `${this.player0Display()} scores! (+1)`;
       } else {
         this.score1++;
         this.statusBanner =
           this.mode === 'human_vs_ai'
-            ? `${BOT_DISPLAY_NAME[this.bot1Kind]} thắng hiệp này! (+1)`
-            : `${this.player1Display()} ghi điểm! (+1)`;
+            ? `${BOT_DISPLAY_NAME[this.bot1Kind]} wins! (+1)`
+            : `${this.player1Display()} scores! (+1)`;
       }
       this.roundEndCooldown = 1.6;
     } else if (this.world.stepCount >= GAME_CONFIG.simulation.max_episode_steps) {
-      this.statusBanner = 'Hết giờ (45s) — Hòa! Đang sang ván mới...';
+      this.statusBanner = 'Time up (45s) — Draw';
       this.roundEndCooldown = 1.4;
     }
 
@@ -488,10 +492,10 @@ export class GameController {
   private emitHud(): void {
     const xrayTargetLabel =
       this.mode === 'human_vs_ai'
-        ? `${BOT_DISPLAY_NAME[this.bot1Kind]} (Xe Đỏ)`
+        ? `${BOT_DISPLAY_NAME[this.bot1Kind]} (Red)`
         : this.xrayTankIndex === 0
-          ? `${this.player0Display()} (Xanh lá)`
-          : `${this.player1Display()} (Đỏ)`;
+          ? `${BOT_DISPLAY_NAME[this.bot0Kind]} (Green)`
+          : `${BOT_DISPLAY_NAME[this.bot1Kind]} (Red)`;
     this.onHudUpdate({
       mode: this.mode,
       bot0: this.bot0Kind,
