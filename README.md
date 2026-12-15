@@ -4,9 +4,11 @@ Course project for **Introduction to Artificial Intelligence**.
 
 - **Author:** Nguyễn Thanh Hiếu
 - **Student ID:** 202516562
+- **University:** HUST
 - **Live Demo:** https://nth271207-droid.github.io/tank-trouble-rl/
+- **Slides (Google Slides):** https://docs.google.com/presentation/d/1kMVBdaY8yyWyVtkL_XyTwsS3DDYuvny_0Eh4RJlL1SA/edit
 
-A browser-playable 1v1 Tank Trouble implementation comparing classical heuristic bots (`RuleBasedBot`, `LaikaBot`) against a Deep Reinforcement Learning agent trained with Behavioral Cloning and Mixed-League PPO on a Windows laptop (Ryzen 7 7435HS + RTX 4050). The web app runs locally in TypeScript/Canvas with classic Tank Trouble graphics, procedural Web Audio sound effects, a live AI X-Ray sensor overlay, and an experimental metrics tab.
+A browser-playable 1v1 Tank Trouble implementation comparing classical heuristic bots (`RuleBasedBot`, `LaikaBot`) against a Deep Reinforcement Learning agent trained with Behavioral Cloning and Mixed-League PPO. The web app runs locally in TypeScript/Canvas with classic Tank Trouble graphics, procedural Web Audio sound effects, a live AI X-Ray sensor overlay, and an experimental metrics tab.
 
 ## Repository Layout
 
@@ -15,6 +17,8 @@ A browser-playable 1v1 Tank Trouble implementation comparing classical heuristic
 - `rl_training/` — 2D swept-collision physics (`Numba @njit`), deterministic `Mulberry32` maze generator with all-pairs BFS, 104-dim ego-centric Gymnasium environment, classical baselines, `pretrain_bc.py`, `train_ppo.py`, `evaluate.py`, and `export_weights.py`.
 - `web_app/` — TypeScript + Vite client (`Arena` + `Metrics` views, classic renderer, Web Audio SFX, pure-TypeScript MLP inference, and Vitest parity/audio tests).
 - `report_en.docx` / `report_vi.docx` — English and Vietnamese project reports with generated figures in `report_figures/`.
+- `presentation_slides.pdf` / `presentation_slides.pptx` — 15-minute presentation slide deck (exported from Google Slides).
+- `presentation_script.docx` — 15-minute slide-by-slide handheld speaking script (Vietnamese) with pacing guide and Q&A notes.
 
 ## Evaluation Results
 
